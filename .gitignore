@@ -1,0 +1,7 @@
+__pycache__/
+.vscode/
+venv/
+.venv/
+env/
+test_nbody.py
+PRD.md
