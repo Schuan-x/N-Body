@@ -39,6 +39,7 @@ class Game:
         self.width, self.height = width, height
         self.trail = pygame.Surface((width, height))
         physics.apply_boundary(self.system, width, height)
+        self.system.prev_pos[:] = self.system.pos
 
     def update(self):
         dt = 1.0 / (config.FPS * config.SUBSTEPS)
@@ -49,7 +50,11 @@ class Game:
 
     def draw(self):
         rendering.fade_trail(self.trail)
-        rendering.draw_particles(self.trail, self.system)
+        rendering.draw_particles(self.trail, self.system, self.system.prev_pos)
+
+        n = self.system.count
+        self.system.prev_pos[:n] = self.system.pos[:n]
+
         self.screen.blit(self.trail, (0, 0))
         pygame.display.flip()
 

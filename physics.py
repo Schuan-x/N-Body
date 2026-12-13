@@ -99,6 +99,8 @@ class ParticleSystem:
         self.capacity = capacity
         self.pos = np.zeros((capacity, 2), dtype=np.float64)
         self.vel = np.zeros((capacity, 2), dtype=np.float64)
+        # 上一帧位置，仅供渲染补线使用
+        self.prev_pos = np.zeros((capacity, 2), dtype=np.float64)
         self.count = 0
 
     def add(self, x, y):
@@ -107,6 +109,7 @@ class ParticleSystem:
             return False
         self.pos[self.count] = (float(x), float(y))
         self.vel[self.count] = (0.0, 0.0)
+        self.prev_pos[self.count] = (float(x), float(y))
         self.count += 1
         return True
 

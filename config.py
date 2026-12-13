@@ -3,7 +3,7 @@
 import numpy as np
 
 WIDTH = 1000
-HEIGHT = 800
+HEIGHT = 600
 FPS = 60
 SUBSTEPS = 2                 # 每帧物理子步数
 G = 2.0e5                    # 引力强度（像素单位）

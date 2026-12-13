@@ -42,8 +42,12 @@ def fade_trail(trail):
     trail.fill(fade, special_flags=pygame.BLEND_RGB_SUB)
 
 
-def draw_particles(surface, system):
-    """按速度着色把所有粒子画到轨迹层上。"""
+def draw_particles(surface, system, prev_positions=None):
+    """按速度着色把所有粒子画到轨迹层上。
+
+    传入上一帧位置时，会在新旧位置之间补一条线段，避免高速粒子
+    的拖尾断成一个个孤立的点。
+    """
     n = system.count
     if n == 0:
         return
@@ -51,10 +55,12 @@ def draw_particles(surface, system):
     vel = system.vel[:n]
     speeds = np.hypot(vel[:, 0], vel[:, 1])
     radius = max(1, int(round(PARTICLE_RADIUS)))
+    line_width = max(1, 2 * radius - 1)
     for i in range(n):
-        pygame.draw.circle(
-            surface,
-            speed_to_color(speeds[i]),
-            (int(pos[i, 0]), int(pos[i, 1])),
-            radius,
-        )
+        color = speed_to_color(speeds[i])
+        x1, y1 = int(pos[i, 0]), int(pos[i, 1])
+        if prev_positions is not None:
+            x0, y0 = int(prev_positions[i, 0]), int(prev_positions[i, 1])
+            if (x0, y0) != (x1, y1):
+                pygame.draw.line(surface, color, (x0, y0), (x1, y1), line_width)
+        pygame.draw.circle(surface, color, (x1, y1), radius)
