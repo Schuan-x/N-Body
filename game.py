@@ -21,6 +21,9 @@ class Game:
         self.running = True
         self.trail = pygame.Surface((self.width, self.height))
         self.system = physics.ParticleSystem()
+        self.mouse_held = False
+        self.mouse_pos = (0, 0)
+        self.emit_timer = 0.0
 
     def handle_event(self, event):
         if event.type == pygame.QUIT:
@@ -29,8 +32,15 @@ class Game:
             self.running = False
         elif event.type == pygame.VIDEORESIZE:
             self.on_resize((event.w, event.h))
+        elif event.type == pygame.MOUSEMOTION:
+            self.mouse_pos = event.pos
         elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            self.mouse_pos = event.pos
+            self.mouse_held = True
+            self.emit_timer = 0.0
             self.system.add(*event.pos)
+        elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
+            self.mouse_held = False
 
     def on_resize(self, size):
         width = max(1, int(size[0]))
@@ -47,6 +57,17 @@ class Game:
             self.system.step(dt)
             physics.clamp_speed(self.system)
             physics.apply_boundary(self.system, self.width, self.height)
+        self._emit_while_held()
+
+    def _emit_while_held(self):
+        """按住左键时按固定间隔在光标处持续生成粒子。"""
+        if not self.mouse_held:
+            return
+        self.emit_timer += 1.0 / config.FPS
+        while self.emit_timer >= config.EMIT_INTERVAL:
+            self.emit_timer -= config.EMIT_INTERVAL
+            if not self.system.add(*self.mouse_pos):
+                break
 
     def draw(self):
         rendering.fade_trail(self.trail)

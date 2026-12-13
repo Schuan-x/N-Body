@@ -10,6 +10,7 @@ G = 2.0e5                    # 引力强度（像素单位）
 SOFTENING = 40.0             # 引力软化长度（px），决定星核的最小尺度
 PARTICLE_RADIUS = 2.5        # 粒子绘制半径（px）
 MAX_PARTICLES = 800          # 粒子上限
+EMIT_INTERVAL = 0.05         # 按住左键时每隔多少秒生成一个粒子
 MAX_COLOR_SPEED = 600.0      # 速度着色上限（px/s）
 TRAIL_FADE = 20              # 拖尾每帧衰减量（0-255）
 MAX_SPEED = 2000.0           # 速度硬钳制（px/s），防止数值爆炸

@@ -115,12 +115,54 @@ class ParticleCreationTest(unittest.TestCase):
         )
         self.assertEqual(self.game.system.count, 0)
 
-    def test_holding_does_not_repeat(self):
+    def test_holding_emits_continuously(self):
         self._click((500, 400))
-        for _ in range(10):
+        for _ in range(30):
             self.game.update()
-            self.game.draw()
-        self.assertEqual(self.game.system.count, 1)
+        # 按住约 0.5 秒、每 0.05 秒一个，加上按下瞬间的一个
+        self.assertGreaterEqual(self.game.system.count, 9)
+        self.assertLessEqual(self.game.system.count, 13)
+
+    def test_release_stops_emitting(self):
+        self._click((500, 400))
+        for _ in range(6):
+            self.game.update()
+        held_count = self.game.system.count
+        self.game.handle_event(
+            pygame.event.Event(pygame.MOUSEBUTTONUP, button=1, pos=(500, 400))
+        )
+        for _ in range(30):
+            self.game.update()
+        self.assertEqual(self.game.system.count, held_count)
+
+    def test_hold_emits_at_mouse_position(self):
+        self.game.handle_event(
+            pygame.event.Event(pygame.MOUSEMOTION, pos=(200, 150), rel=(0, 0), buttons=(1, 0, 0))
+        )
+        self._click((200, 150))
+        for _ in range(12):
+            self.game.update()
+        self.assertGreater(self.game.system.count, 1)
+        np.testing.assert_allclose(
+            self.game.system.positions(), np.tile([200.0, 150.0], (self.game.system.count, 1))
+        )
+
+    def test_drag_emits_along_new_mouse_position(self):
+        self._click((100, 300))
+        self.game.handle_event(
+            pygame.event.Event(pygame.MOUSEMOTION, pos=(900, 300), rel=(800, 0), buttons=(1, 0, 0))
+        )
+        for _ in range(12):
+            self.game.update()
+        self.assertGreater(self.game.system.count, 1)
+        # 第一个粒子停留在创建点附近，后续粒子生成在拖动后的位置
+        self.assertLess(abs(self.game.system.pos[0, 0] - 100.0), 1.0)
+        self.assertLess(abs(self.game.system.pos[0, 1] - 300.0), 1.0)
+        np.testing.assert_allclose(
+            self.game.system.pos[1: self.game.system.count],
+            np.tile([900.0, 300.0], (self.game.system.count - 1, 1)),
+            atol=1.0,
+        )
 
     def test_capacity_limit(self):
         system = physics.ParticleSystem(capacity=3)
