@@ -64,3 +64,14 @@ def draw_particles(surface, system, prev_positions=None):
             if (x0, y0) != (x1, y1):
                 pygame.draw.line(surface, color, (x0, y0), (x1, y1), line_width)
         pygame.draw.circle(surface, color, (x1, y1), radius)
+
+
+def draw_text(surface, text, font, color, x, y, shadow=True, shadow_color=(0, 0, 0)):
+    """在 surface 上绘制一行文本，可选描一层阴影，返回所占 Rect。
+
+    阴影让文字在任意拖尾背景上都清晰可读；返回 Rect 便于后续 HUD 元素
+    做相对布局。
+    """
+    if shadow:
+        surface.blit(font.render(text, True, shadow_color), (x + 1, y + 1))
+    return surface.blit(font.render(text, True, color), (x, y))

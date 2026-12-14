@@ -24,6 +24,8 @@ class Game:
         self.mouse_held = False
         self.mouse_pos = (0, 0)
         self.emit_timer = 0.0
+        # HUD 字体：优先系统中文字体，找不到时回退默认字体
+        self.font = pygame.font.SysFont(config.HUD_FONT_NAMES, config.HUD_FONT_SIZE)
 
     def handle_event(self, event):
         if event.type == pygame.QUIT:
@@ -77,6 +79,13 @@ class Game:
         self.system.prev_pos[:n] = self.system.pos[:n]
 
         self.screen.blit(self.trail, (0, 0))
+        # 左上角 HUD：当前粒子数 / 上限（画在 screen 上，不被拖尾衰减）
+        text = f"粒子: {n} / {config.MAX_PARTICLES}"
+        rendering.draw_text(
+            self.screen, text, self.font, config.HUD_COLOR,
+            config.HUD_MARGIN, config.HUD_MARGIN,
+            shadow_color=config.HUD_SHADOW_COLOR,
+        )
         pygame.display.flip()
 
     def run(self):

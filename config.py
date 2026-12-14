@@ -23,3 +23,10 @@ COLOR_STOPS = (              # 速度着色色带：蓝 → 青 → 黄 → 红
     (1.0, (255, 60, 40)),
 )
 COLOR_LUT_SIZE = 256
+
+# --- HUD（左上角粒子计数） ---
+HUD_FONT_SIZE = 22          # HUD 字号（px）
+HUD_FONT_NAMES = "microsoftyahei,simhei,simsun,arial"  # 候选字体，逗号分隔，依次回退
+HUD_COLOR = (235, 235, 235) # HUD 主文字颜色
+HUD_SHADOW_COLOR = (0, 0, 0)# HUD 阴影颜色（保证任意背景下可读）
+HUD_MARGIN = 10             # 距窗口左上角的内边距（px）

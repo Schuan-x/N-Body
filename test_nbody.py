@@ -36,6 +36,8 @@ class SkeletonTest(unittest.TestCase):
             "PARTICLE_RADIUS", "MAX_PARTICLES", "MAX_COLOR_SPEED",
             "TRAIL_FADE", "MAX_SPEED", "ACCEL_BLOCK", "COLOR_STOPS",
             "COLOR_LUT_SIZE",
+            "HUD_FONT_SIZE", "HUD_FONT_NAMES", "HUD_COLOR",
+            "HUD_SHADOW_COLOR", "HUD_MARGIN",
         ):
             self.assertTrue(hasattr(config, name), f"缺少常量 {name}")
         self.assertEqual(config.MAX_PARTICLES, 800)
@@ -528,6 +530,26 @@ class RenderingTest(unittest.TestCase):
         self.game.system.add(0, 0)
         self.game.system.add(config.WIDTH - 1, config.HEIGHT - 1)
         self.game.draw()
+
+    def test_hud_count_visible_in_topleft(self):
+        # 粒子放在远离左上角的位置，避免拖尾干扰 HUD 区域判定
+        self.game.screen.fill((0, 0, 0))
+        self.game.system.add(700, 500)
+        self.game.draw()
+        region = pygame.surfarray.array3d(
+            self.game.screen.subsurface(pygame.Rect(0, 0, 240, 44))
+        )
+        self.assertGreater(int(region.max()), 0, "左上角 HUD 未绘制")
+
+    def test_draw_text_returns_nonempty_rect(self):
+        surf = pygame.Surface((200, 60))
+        rect = rendering.draw_text(
+            surf, "hello", self.game.font, (255, 255, 255), 5, 5
+        )
+        self.assertIsInstance(rect, pygame.Rect)
+        self.assertGreater(rect.width, 0)
+        self.assertGreater(rect.height, 0)
+        self.assertEqual(rect.topleft, (5, 5))
 
 
 class PerformanceTest(unittest.TestCase):
