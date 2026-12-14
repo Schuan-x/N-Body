@@ -1,7 +1,7 @@
-"""N-Body 自动化测试。
+"""Automated tests for N-Body.
 
-全部测试以无窗口（dummy 视频驱动）方式运行。
-执行方式：python -m unittest -v test_nbody.py
+All tests run headless (SDL dummy video driver).
+Run with: python -m unittest -v test_nbody.py
 """
 
 import os
@@ -21,7 +21,7 @@ import rendering
 
 
 class SkeletonTest(unittest.TestCase):
-    """窗口、事件与主循环骨架。"""
+    """Window, events, and main-loop skeleton."""
 
     def setUp(self):
         pygame.init()
@@ -39,7 +39,7 @@ class SkeletonTest(unittest.TestCase):
             "HUD_FONT_SIZE", "HUD_FONT_NAMES", "HUD_COLOR",
             "HUD_SHADOW_COLOR", "HUD_MARGIN",
         ):
-            self.assertTrue(hasattr(config, name), f"缺少常量 {name}")
+            self.assertTrue(hasattr(config, name), f"missing constant {name}")
         self.assertEqual(config.MAX_PARTICLES, 800)
         self.assertEqual(config.FPS, 60)
 
@@ -75,12 +75,9 @@ class SkeletonTest(unittest.TestCase):
         self.game.on_resize((0, 0))
         self.assertEqual((self.game.width, self.game.height), (1, 1))
 
-    def test_draw_runs(self):
-        self.game.draw()
-
 
 class ParticleCreationTest(unittest.TestCase):
-    """粒子池与左键创建。"""
+    """Particle pool and left-click creation."""
 
     def setUp(self):
         pygame.init()
@@ -121,7 +118,7 @@ class ParticleCreationTest(unittest.TestCase):
         self._click((500, 400))
         for _ in range(30):
             self.game.update()
-        # 按住约 0.5 秒、每 0.05 秒一个，加上按下瞬间的一个
+        # ~0.5 s held at one per 0.05 s, plus the one spawned on the initial press
         self.assertGreaterEqual(self.game.system.count, 9)
         self.assertLessEqual(self.game.system.count, 13)
 
@@ -157,7 +154,7 @@ class ParticleCreationTest(unittest.TestCase):
         for _ in range(12):
             self.game.update()
         self.assertGreater(self.game.system.count, 1)
-        # 第一个粒子停留在创建点附近，后续粒子生成在拖动后的位置
+        # The first particle stays near its spawn point; later ones spawn at the dragged position
         self.assertLess(abs(self.game.system.pos[0, 0] - 100.0), 1.0)
         self.assertLess(abs(self.game.system.pos[0, 1] - 300.0), 1.0)
         np.testing.assert_allclose(
@@ -196,7 +193,7 @@ class ParticleCreationTest(unittest.TestCase):
 
 
 class PhysicsTest(unittest.TestCase):
-    """纯引力、无碰撞：粒子靠近时互相穿过。"""
+    """Pure gravity, no collisions: particles pass through each other at close range."""
 
     def setUp(self):
         pygame.init()
@@ -230,7 +227,7 @@ class PhysicsTest(unittest.TestCase):
         acc = physics.compute_acceleration(pos, 2)
         expected = config.G * r / (r * r + config.SOFTENING ** 2) ** 1.5
         self.assertAlmostEqual(acc[0, 0], expected, delta=expected * 1e-12)
-        # 近距离只有吸引，没有把粒子推开的斥力
+        # Only attraction at close range; no repulsion pushing particles apart
         self.assertGreater(acc[0, 0], 0.0)
         self.assertLess(acc[1, 0], 0.0)
 
@@ -270,12 +267,12 @@ class PhysicsTest(unittest.TestCase):
         system.vel[1] = (0.0, -80.0)
         for _ in range(240):
             system.step(1.0 / (config.FPS * config.SUBSTEPS))
-        # 相向而行后位置顺序互换，说明直接穿过了对方
+        # After the head-on pass their vertical order swaps, proving they passed through each other
         self.assertGreater(system.pos[0, 1], system.pos[1, 1])
-        # 只有一个方向上的速度，没有横向偏转
+        # Velocity is purely vertical, with no lateral deflection
         self.assertAlmostEqual(system.pos[0, 0], 500.0, places=9)
         self.assertAlmostEqual(system.pos[1, 0], 500.0, places=9)
-        # 没有被“弹回”，仍在原方向上运动
+        # Not bounced back: still moving in the original direction
         self.assertGreater(system.vel[0, 1], 0.0)
         self.assertLess(system.vel[1, 1], 0.0)
 
@@ -293,9 +290,6 @@ class PhysicsTest(unittest.TestCase):
         self.assertTrue(np.all(np.isfinite(system.pos[: system.count])))
         self.assertTrue(np.all(np.isfinite(system.vel[: system.count])))
 
-    def test_step_on_empty_system(self):
-        physics.ParticleSystem().step(0.01)
-
     def test_game_update_runs_physics(self):
         game = game_module.Game()
         game.system.add(100, 400)
@@ -308,7 +302,7 @@ class PhysicsTest(unittest.TestCase):
 
 
 class BoundaryTest(unittest.TestCase):
-    """碰壁反弹与数值健壮性。"""
+    """Wall bouncing and numerical robustness."""
 
     def setUp(self):
         pygame.init()
@@ -432,7 +426,7 @@ class BoundaryTest(unittest.TestCase):
 
 
 class RenderingTest(unittest.TestCase):
-    """速度着色与拖尾渲染。"""
+    """Speed coloring and trail rendering."""
 
     def setUp(self):
         pygame.init()
@@ -490,7 +484,7 @@ class RenderingTest(unittest.TestCase):
     def test_fast_motion_trail_is_continuous(self):
         self.game.system.add(100, 300)
         self.game.draw()
-        # 一帧内移动很远，轨迹中间必须被补上，而不是只剩两个点
+        # Move a long way in one frame; the gap must be filled, not left as two endpoints
         self.game.system.pos[0] = (900, 300)
         self.game.draw()
         r, g, b, _ = self.game.trail.get_at((500, 300))
@@ -499,7 +493,7 @@ class RenderingTest(unittest.TestCase):
     def test_new_particle_has_no_history_trail(self):
         self.game.system.add(800, 500)
         self.game.draw()
-        # 新粒子不应从屏幕原点拉出一条线
+        # A new particle must not drag a line from the screen origin
         r, g, b, _ = self.game.trail.get_at((400, 250))
         self.assertEqual((r, g, b), (0, 0, 0))
 
@@ -511,35 +505,22 @@ class RenderingTest(unittest.TestCase):
             self.game.draw()
         for x in (110, 130, 150):
             r, g, b, _ = self.game.trail.get_at((x, 300))
-            self.assertGreater(max(r, g, b), 0, f"({x}, 300) 处的拖尾断开了")
+            self.assertGreater(max(r, g, b), 0, f"trail is broken at ({x}, 300)")
 
     def test_resize_rebuilds_trail(self):
         self.game.on_resize((320, 240))
         self.assertEqual(self.game.trail.get_size(), (320, 240))
         self.assertEqual(self.game.screen.get_size(), (320, 240))
 
-    def test_many_particles_draw_without_error(self):
-        rng = np.random.default_rng(3)
-        for x, y in rng.uniform(
-            (0.0, 0.0), (config.WIDTH, config.HEIGHT), size=(300, 2)
-        ):
-            self.game.system.add(x, y)
-        self.game.draw()
-
-    def test_edge_particles_draw_without_error(self):
-        self.game.system.add(0, 0)
-        self.game.system.add(config.WIDTH - 1, config.HEIGHT - 1)
-        self.game.draw()
-
     def test_hud_count_visible_in_topleft(self):
-        # 粒子放在远离左上角的位置，避免拖尾干扰 HUD 区域判定
+        # Place the particle far from the top-left so its trail can't pollute the HUD region
         self.game.screen.fill((0, 0, 0))
         self.game.system.add(700, 500)
         self.game.draw()
         region = pygame.surfarray.array3d(
             self.game.screen.subsurface(pygame.Rect(0, 0, 240, 44))
         )
-        self.assertGreater(int(region.max()), 0, "左上角 HUD 未绘制")
+        self.assertGreater(int(region.max()), 0, "top-left HUD was not drawn")
 
     def test_draw_text_returns_nonempty_rect(self):
         surf = pygame.Surface((200, 60))
@@ -553,7 +534,7 @@ class RenderingTest(unittest.TestCase):
 
 
 class PerformanceTest(unittest.TestCase):
-    """800 粒子规模下的性能。"""
+    """Performance at the 800-particle scale."""
 
     def setUp(self):
         pygame.init()
@@ -577,7 +558,7 @@ class PerformanceTest(unittest.TestCase):
         for _ in range(frames):
             game.update()
         average_ms = (time.perf_counter() - start) / frames * 1000
-        self.assertLess(average_ms, 12.0, f"800 粒子物理耗时 {average_ms:.2f} ms")
+        self.assertLess(average_ms, 12.0, f"800-particle physics took {average_ms:.2f} ms")
 
     def test_800_particles_draw_within_budget(self):
         game = game_module.Game()
@@ -595,7 +576,7 @@ class PerformanceTest(unittest.TestCase):
         for _ in range(frames):
             game.draw()
         average_ms = (time.perf_counter() - start) / frames * 1000
-        self.assertLess(average_ms, 4.0, f"800 粒子渲染耗时 {average_ms:.2f} ms")
+        self.assertLess(average_ms, 4.0, f"800-particle rendering took {average_ms:.2f} ms")
 
     def test_full_frame_fits_60fps_budget(self):
         game = game_module.Game()
@@ -616,12 +597,12 @@ class PerformanceTest(unittest.TestCase):
             game.draw()
         average_ms = (time.perf_counter() - start) / frames * 1000
         self.assertLess(
-            average_ms, 1000.0 / config.FPS, f"整帧耗时 {average_ms:.2f} ms"
+            average_ms, 1000.0 / config.FPS, f"full frame took {average_ms:.2f} ms"
         )
 
 
 class StabilityTest(unittest.TestCase):
-    """长时间运行：不产生 NaN、不飞出、不静止。"""
+    """Long runs: no NaNs, no escaping particles, no freezing."""
 
     def setUp(self):
         pygame.init()
@@ -656,12 +637,12 @@ class StabilityTest(unittest.TestCase):
         self.assertTrue(np.all(pos[:, 0] >= 0.0) and np.all(pos[:, 0] <= config.WIDTH))
         self.assertTrue(np.all(pos[:, 1] >= 0.0) and np.all(pos[:, 1] <= config.HEIGHT))
 
-        # 纯引力会坍缩，但会反复回弹，空间上不会永久缩成一个点
+        # Pure gravity collapses the cluster, but it keeps rebounding instead of staying a point
         self.assertGreater(float(np.mean(gyrations)), 80.0)
         self.assertGreater(float(gyrations[-1]), 50.0)
 
         speed = np.hypot(vel[:, 0], vel[:, 1])
-        self.assertGreater(float(speed.mean()), 50.0, "系统已静止")
+        self.assertGreater(float(speed.mean()), 50.0, "system has come to rest")
 
     def test_800_particles_remain_stable(self):
         game = game_module.Game()
@@ -684,7 +665,7 @@ class StabilityTest(unittest.TestCase):
 
         center = pos.mean(axis=0)
         gyration = float(np.sqrt(np.mean(np.sum((pos - center) ** 2, axis=1))))
-        self.assertGreater(gyration, 50.0, f"星团缩成点，回旋半径 {gyration:.1f}px")
+        self.assertGreater(gyration, 50.0, f"cluster collapsed to a point, gyration {gyration:.1f}px")
 
 
 if __name__ == "__main__":

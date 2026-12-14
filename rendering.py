@@ -1,4 +1,4 @@
-"""渲染：速度着色与渐隐拖尾。"""
+"""Rendering: speed-based coloring and fading trails."""
 
 import numpy as np
 import pygame
@@ -7,7 +7,7 @@ from config import COLOR_LUT_SIZE, COLOR_STOPS, MAX_COLOR_SPEED, PARTICLE_RADIUS
 
 
 def build_color_lut(stops=COLOR_STOPS, size=COLOR_LUT_SIZE):
-    """把色带插值展开成 size 级查找表。"""
+    """Expand color-ramp interpolation into a lookup table of `size` entries."""
     lut = []
     for i in range(size):
         t = i / (size - 1)
@@ -29,7 +29,7 @@ COLOR_LUT = build_color_lut()
 
 
 def speed_to_color(speed):
-    """速度 → 颜色，超过 MAX_COLOR_SPEED 后钳制为最高档。"""
+    """Map speed to a color, clamped to the top entry beyond MAX_COLOR_SPEED."""
     if speed <= 0.0:
         return COLOR_LUT[0]
     t = min(speed / MAX_COLOR_SPEED, 1.0)
@@ -37,16 +37,16 @@ def speed_to_color(speed):
 
 
 def fade_trail(trail):
-    """每帧把上一帧的轨迹向黑色衰减一点，形成渐隐拖尾。"""
+    """Fade the previous frame's trail toward black a little each frame, producing a fading trail."""
     fade = (TRAIL_FADE, TRAIL_FADE, TRAIL_FADE)
     trail.fill(fade, special_flags=pygame.BLEND_RGB_SUB)
 
 
 def draw_particles(surface, system, prev_positions=None):
-    """按速度着色把所有粒子画到轨迹层上。
+    """Draw all particles onto the trail layer, colored by speed.
 
-    传入上一帧位置时，会在新旧位置之间补一条线段，避免高速粒子
-    的拖尾断成一个个孤立的点。
+    When previous-frame positions are given, a line segment is drawn between
+    the old and new positions so fast particles don't leave broken, dotted trails.
     """
     n = system.count
     if n == 0:
@@ -67,10 +67,10 @@ def draw_particles(surface, system, prev_positions=None):
 
 
 def draw_text(surface, text, font, color, x, y, shadow=True, shadow_color=(0, 0, 0)):
-    """在 surface 上绘制一行文本，可选描一层阴影，返回所占 Rect。
+    """Draw a line of text on `surface`, optionally with a shadow; return the occupied Rect.
 
-    阴影让文字在任意拖尾背景上都清晰可读；返回 Rect 便于后续 HUD 元素
-    做相对布局。
+    The shadow keeps text readable over any trail background, and the returned
+    Rect makes it easy to lay out subsequent HUD elements relative to this one.
     """
     if shadow:
         surface.blit(font.render(text, True, shadow_color), (x + 1, y + 1))

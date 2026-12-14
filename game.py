@@ -1,4 +1,4 @@
-"""窗口、事件与主循环。"""
+"""Window, events, and the main loop."""
 
 import pygame
 
@@ -8,7 +8,7 @@ import rendering
 
 
 class Game:
-    """窗口、事件循环与主循环调度。"""
+    """Owns the window, event loop, and main-loop scheduling."""
 
     def __init__(self):
         pygame.init()
@@ -24,7 +24,7 @@ class Game:
         self.mouse_held = False
         self.mouse_pos = (0, 0)
         self.emit_timer = 0.0
-        # HUD 字体：优先系统中文字体，找不到时回退默认字体
+        # HUD font: prefer system CJK fonts, fall back to the default font
         self.font = pygame.font.SysFont(config.HUD_FONT_NAMES, config.HUD_FONT_SIZE)
 
     def handle_event(self, event):
@@ -62,7 +62,7 @@ class Game:
         self._emit_while_held()
 
     def _emit_while_held(self):
-        """按住左键时按固定间隔在光标处持续生成粒子。"""
+        """While the left button is held, keep spawning particles at the cursor at a fixed interval."""
         if not self.mouse_held:
             return
         self.emit_timer += 1.0 / config.FPS
@@ -79,7 +79,7 @@ class Game:
         self.system.prev_pos[:n] = self.system.pos[:n]
 
         self.screen.blit(self.trail, (0, 0))
-        # 左上角 HUD：当前粒子数 / 上限（画在 screen 上，不被拖尾衰减）
+        # Top-left HUD: current count / cap (drawn on screen, unaffected by trail fade)
         text = f"粒子: {n} / {config.MAX_PARTICLES}"
         rendering.draw_text(
             self.screen, text, self.font, config.HUD_COLOR,

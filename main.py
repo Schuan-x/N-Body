@@ -1,6 +1,7 @@
-"""N-Body 粒子引力沙盒入口。
+"""Entry point for the N-Body gravity sandbox.
 
-左键点击创建粒子；粒子之间只有引力，靠近时会互相穿过。
+Left-click to create particles; particles interact only through gravity
+and pass through one another at close range.
 """
 
 from game import Game

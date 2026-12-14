@@ -1,6 +1,38 @@
+# Python bytecode / cache
 __pycache__/
-.vscode/
+*.py[cod]
+*$py.class
+
+# Virtual environments
 venv/
 .venv/
 env/
+ENV/
+
+# Packaging / build artifacts
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Test / coverage caches
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDE / editor
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs & tool temp dirs
+*.log
+.tmp/
+.screenshots/
+
+# Project-private docs (not published to GitHub)
 PRD.md

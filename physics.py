@@ -1,6 +1,7 @@
-"""粒子数据与物理更新。
+"""Particle data and physics updates.
 
-力模型只有软化引力：粒子之间没有碰撞或斥力，靠近时会直接互相穿过。
+The only force is softened gravity: no collisions or repulsion, so
+particles pass straight through one another at close range.
 """
 
 import numpy as np
@@ -17,10 +18,10 @@ from config import (
 
 
 def compute_acceleration(pos, n, dtype=None):
-    """计算前 n 个粒子的加速度：仅软化引力。
+    """Compute accelerations of the first n particles (softened gravity only).
 
-    按行分块计算，使中间数组驻留在 CPU 缓存中，800 粒子下比
-    一次性整矩阵计算快约一个数量级。
+    Computed in row blocks so intermediate arrays stay in the CPU cache;
+    about an order of magnitude faster than a full-matrix pass at 800 particles.
     """
     if dtype is None:
         dtype = pos.dtype if np.issubdtype(pos.dtype, np.floating) else np.float64
@@ -37,7 +38,7 @@ def compute_acceleration(pos, n, dtype=None):
     for start in range(0, n, ACCEL_BLOCK):
         end = min(start + ACCEL_BLOCK, n)
         block = p[start:end]
-        # dx[i, j] = x_j - x_i，指向 j
+        # dx[i, j] = x_j - x_i, pointing toward j
         dx = p[None, :, 0] - block[:, None, 0]
         dy = p[None, :, 1] - block[:, None, 1]
 
@@ -45,7 +46,7 @@ def compute_acceleration(pos, n, dtype=None):
         soft += dy * dy
         soft += eps2
 
-        # 引力系数：G / (r² + ε²)^1.5
+        # Gravity coefficient: G / (r^2 + eps^2)^1.5
         inv = np.reciprocal(np.sqrt(soft))
         coef = inv / soft
         coef *= g
@@ -57,7 +58,7 @@ def compute_acceleration(pos, n, dtype=None):
 
 
 def clamp_speed(system):
-    """速度硬钳制，防止数值爆炸；顺带清理非有限值。"""
+    """Hard-clamp speed to prevent blow-up; also sanitizes non-finite values."""
     n = system.count
     if n == 0:
         return
@@ -70,7 +71,7 @@ def clamp_speed(system):
 
 
 def apply_boundary(system, width, height):
-    """碰壁反弹：法向速度反向、切向不变，并把粒子约束在窗口内。"""
+    """Bounce off walls: reverse normal velocity, keep tangential velocity, and clamp particles inside the window."""
     n = system.count
     if n == 0:
         return
@@ -93,18 +94,18 @@ def apply_boundary(system, width, height):
 
 
 class ParticleSystem:
-    """定长粒子池，用 numpy 数组存储位置与速度。"""
+    """Fixed-size particle pool storing positions and velocities in numpy arrays."""
 
     def __init__(self, capacity=MAX_PARTICLES):
         self.capacity = capacity
         self.pos = np.zeros((capacity, 2), dtype=np.float64)
         self.vel = np.zeros((capacity, 2), dtype=np.float64)
-        # 上一帧位置，仅供渲染补线使用
+        # Previous-frame positions, used only for trail line interpolation
         self.prev_pos = np.zeros((capacity, 2), dtype=np.float64)
         self.count = 0
 
     def add(self, x, y):
-        """在 (x, y) 生成一个静止粒子；到达上限时返回 False。"""
+        """Spawn a particle at rest at (x, y); return False when the pool is full."""
         if self.count >= self.capacity:
             return False
         self.pos[self.count] = (float(x), float(y))
@@ -120,7 +121,7 @@ class ParticleSystem:
         return self.vel[: self.count]
 
     def step(self, dt):
-        """执行一个物理子步（半隐式欧拉，加速度用 float32 计算）。"""
+        """Advance one physics substep (semi-implicit Euler; acceleration in float32)."""
         if self.count == 0:
             return
         acc = compute_acceleration(self.pos, self.count, ACCEL_DTYPE)
