@@ -24,7 +24,7 @@ class Game:
         self.mouse_held = False
         self.mouse_pos = (0, 0)
         self.emit_timer = 0.0
-        # HUD font: prefer system CJK fonts, fall back to the default font
+        # HUD font: prefer common system fonts, fall back to the default font
         self.font = pygame.font.SysFont(config.HUD_FONT_NAMES, config.HUD_FONT_SIZE)
 
     def handle_event(self, event):
@@ -32,6 +32,8 @@ class Game:
             self.running = False
         elif event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
             self.running = False
+        elif event.type == pygame.KEYDOWN and self._is_clear_key(event):
+            self.clear()
         elif event.type == pygame.VIDEORESIZE:
             self.on_resize((event.w, event.h))
         elif event.type == pygame.MOUSEMOTION:
@@ -43,6 +45,15 @@ class Game:
             self.system.add(*event.pos)
         elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
             self.mouse_held = False
+
+    @staticmethod
+    def _is_clear_key(event):
+        """Match the C key, including when an IME intercepts it (key 229 / VK_PROCESSKEY)."""
+        if event.key == pygame.K_c:
+            return True
+        if getattr(event, "scancode", None) == pygame.KSCAN_C:
+            return True
+        return getattr(event, "unicode", "").lower() == "c"
 
     def on_resize(self, size):
         width = max(1, int(size[0]))
@@ -60,6 +71,13 @@ class Game:
             physics.clamp_speed(self.system)
             physics.apply_boundary(self.system, self.width, self.height)
         self._emit_while_held()
+
+    def clear(self):
+        """Remove all particles, erase the trail, and stop hold-to-spawn."""
+        self.system.clear()
+        self.trail.fill((0, 0, 0))
+        self.mouse_held = False
+        self.emit_timer = 0.0
 
     def _emit_while_held(self):
         """While the left button is held, keep spawning particles at the cursor at a fixed interval."""
@@ -80,7 +98,7 @@ class Game:
 
         self.screen.blit(self.trail, (0, 0))
         # Top-left HUD: current count / cap (drawn on screen, unaffected by trail fade)
-        text = f"粒子: {n} / {config.MAX_PARTICLES}"
+        text = f"Particles: {n} / {config.MAX_PARTICLES}"
         rendering.draw_text(
             self.screen, text, self.font, config.HUD_COLOR,
             config.HUD_MARGIN, config.HUD_MARGIN,

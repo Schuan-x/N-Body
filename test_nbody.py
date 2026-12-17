@@ -176,6 +176,39 @@ class ParticleCreationTest(unittest.TestCase):
             self._click((i % 900, i % 700))
         self.assertEqual(self.game.system.count, config.MAX_PARTICLES)
 
+    def test_c_key_clears_particles_and_trail(self):
+        self._click((300, 300))
+        self.game.draw()
+        self.game.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_c))
+        self.assertEqual(self.game.system.count, 0)
+        r, g, b, _ = self.game.trail.get_at((300, 300))
+        self.assertEqual((r, g, b), (0, 0, 0))
+
+    def test_clear_stops_hold_spawning(self):
+        self._click((500, 400))
+        for _ in range(6):
+            self.game.update()
+        self.game.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_c))
+        self.assertEqual(self.game.system.count, 0)
+        for _ in range(30):
+            self.game.update()
+        self.assertEqual(self.game.system.count, 0)
+
+    def test_ime_intercepted_c_key_still_clears(self):
+        self._click((300, 300))
+        # With a CJK IME active, Windows reports key 229 (VK_PROCESSKEY) but keeps the C scancode
+        self.game.handle_event(
+            pygame.event.Event(pygame.KEYDOWN, key=229, scancode=pygame.KSCAN_C, unicode="")
+        )
+        self.assertEqual(self.game.system.count, 0)
+
+    def test_can_spawn_again_after_clear(self):
+        self._click((100, 100))
+        self.game.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_c))
+        self._click((200, 200))
+        self.assertEqual(self.game.system.count, 1)
+        self.assertEqual(tuple(self.game.system.pos[0]), (200.0, 200.0))
+
     def test_overlapping_clicks_allowed(self):
         self._click((300, 300))
         self._click((300, 300))

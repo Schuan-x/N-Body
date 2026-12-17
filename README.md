@@ -15,6 +15,7 @@ A 2D N-Body particle sandbox built with Python + pygame. Left-click on the canva
 - Speed-based coloring (blue → cyan → yellow → red) + fading trails
 - Automatic line interpolation for fast particles, so trails never break into dots
 - Live top-left HUD showing current particle count / cap, with a shadow for readability on any background
+- Press `C` to clear all particles and erase the trail
 - Resizable window; physics bounds follow the window size
 - Up to 800 particles, with blocked numpy vectorization sustaining 60 FPS
 
@@ -38,6 +39,7 @@ python main.py
 | Left-click | Create a particle at rest at the cursor |
 | Hold left button | Keep spawning particles at the cursor (one every 0.05 s by default); drag to move the spawn point |
 | Drag a window edge | Resize the window; particle bounds update accordingly |
+| `C` key | Clear all particles and erase the trail |
 | ESC / close button | Quit |
 
 ## Physics
@@ -61,7 +63,7 @@ With no repulsion or collisions, the cluster collapses into a dense core, reboun
 - **Speed coloring**: speed maps onto a 256-entry color LUT, clamped to the top entry beyond `MAX_COLOR_SPEED`
 - **Trails**: a persistent trail layer is dimmed each frame via `BLEND_RGB_SUB`, fading old trails
 - **Line interpolation**: a segment is drawn between the previous and current positions (width ≈ particle diameter) so trails stay continuous at high speed
-- **HUD**: the top-left shows the current particle count / cap with a shadow; drawn on the screen layer so it isn't affected by trail fading
+- **HUD**: the top-left shows `Particles: N / 800` with a shadow; drawn on the screen layer so it isn't affected by trail fading
 
 ## Parameters
 
@@ -127,6 +129,6 @@ Physics is computed in 32-row blocks so intermediate matrices stay in the CPU ca
 python -m unittest -v test_nbody.py
 ```
 
-60 tests cover windowing and events, particle creation and hold-to-spawn, the particle cap, the gravity formula and pass-through behavior, wall bouncing, numerical guards, speed coloring and trail interpolation, the HUD particle counter, the 800-particle performance budget, and long-run stability. Tests use the SDL dummy driver, so no display is required, and none of them need network access or credentials.
+64 tests cover windowing and events, particle creation and hold-to-spawn, clearing the canvas, the particle cap, the gravity formula and pass-through behavior, wall bouncing, numerical guards, speed coloring and trail interpolation, the HUD particle counter, the 800-particle performance budget, and long-run stability. Tests use the SDL dummy driver, so no display is required, and none of them need network access or credentials.
 
 **Hardware-dependent tests:** three of them are performance benchmarks (physics / rendering / full-frame timing for 800 particles) that assert real wall-clock timings. These thresholds depend on your hardware — they pass on the dev machine (~4 ms/frame at 800 particles) but may fail on slower or thermally-throttled machines or on busy CI runners. If they fail for you, it reflects hardware speed rather than a code defect.

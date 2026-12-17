@@ -114,6 +114,10 @@ class ParticleSystem:
         self.count += 1
         return True
 
+    def clear(self):
+        """Remove all particles from the pool."""
+        self.count = 0
+
     def positions(self):
         return self.pos[: self.count]
 

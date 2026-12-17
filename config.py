@@ -26,7 +26,7 @@ COLOR_LUT_SIZE = 256
 
 # --- HUD (top-left particle counter) ---
 HUD_FONT_SIZE = 22           # HUD font size (px)
-HUD_FONT_NAMES = "microsoftyahei,simhei,simsun,arial"  # Candidate fonts, comma-separated, tried in order
+HUD_FONT_NAMES = "segoeui,arial,helvetica"  # Candidate fonts, comma-separated, tried in order
 HUD_COLOR = (235, 235, 235)  # HUD text color
 HUD_SHADOW_COLOR = (0, 0, 0) # HUD shadow color (keeps text readable on any background)
 HUD_MARGIN = 10              # Padding from the top-left window corner (px)
